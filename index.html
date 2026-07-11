@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Respira y desconecta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --noche: #1B2A4A;
+    --noche-profunda: #10192E;
+    --arena: #E8DCC8;
+    --coral: #F0876B;
+    --teal: #4A7C7C;
+    --crema: #FAF6EE;
+  }
+
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body{
+    height: 100%;
+    margin: 0;
+    overscroll-behavior: none;
+  }
+
+  body{
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(180deg, var(--noche-profunda) 0%, var(--noche) 55%, #223a5e 100%);
+    color: var(--crema);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 20px 32px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* --- estrellas de fondo (ambiente permanente, muy sutiles) --- */
+  .estrellas-fondo{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  .estrellas-fondo span{
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--crema);
+    border-radius: 50%;
+    opacity: 0.4;
+  }
+
+  header{
+    text-align: center;
+    z-index: 2;
+  }
+
+  h1{
+    font-family: 'Fraunces', serif;
+    font-optical-sizing: auto;
+    font-weight: 500;
+    font-size: clamp(1.5rem, 6vw, 1.9rem);
+    margin: 0 0 6px;
+    letter-spacing: 0.2px;
+  }
+
+  .subtitulo{
+    font-size: 0.9rem;
+    color: var(--arena);
+    opacity: 0.8;
+    margin: 0;
+    max-width: 320px;
+  }
+
+  /* --- escenario del atardecer --- */
+  .escenario{
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  .cielo-estrellas{
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .cielo-estrellas.visible{ opacity: 1; }
+  .cielo-estrellas span{
+    position: absolute;
+    background: var(--crema);
+    border-radius: 50%;
+  }
+
+  .sol{
+    width: 34%;
+    height: 34%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #FFD9C6, var(--coral) 60%, #D96B4F 100%);
+    box-shadow: 0 0 40px 8px rgba(240,135,107,0.35);
+    transform: translateY(30%);
+    transition: transform 4s ease-in-out, background 4s ease-in-out, box-shadow 4s ease-in-out;
+    position: relative;
+    z-index: 3;
+  }
+
+  .horizonte{
+    position: absolute;
+    bottom: 38%;
+    left: 8%;
+    right: 8%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(232,220,200,0.5), transparent);
+    z-index: 4;
+  }
+
+  .marco{
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    border: 1px solid rgba(232,220,200,0.15);
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.15));
+    z-index: 1;
+  }
+
+  /* --- estado / fase --- */
+  .fase{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(1.3rem, 5.5vw, 1.6rem);
+    margin-top: 18px;
+    min-height: 1.6em;
+    z-index: 2;
+    transition: opacity 0.3s ease;
+  }
+
+  .contador-numero{
+    font-family: 'Inter', sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: 2.4rem;
+    font-weight: 600;
+    color: var(--coral);
+    z-index: 2;
+    min-height: 1.2em;
+  }
+
+  .ciclos{
+    font-size: 0.8rem;
+    color: var(--arena);
+    opacity: 0.65;
+    letter-spacing: 0.5px;
+    z-index: 2;
+  }
+
+  footer{
+    width: 100%;
+    max-width: 340px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .boton{
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    background: var(--coral);
+    color: var(--noche-profunda);
+    border: none;
+    padding: 16px 0;
+    width: 100%;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.3s ease;
+    -webkit-appearance: none;
+  }
+  .boton:active{ transform: scale(0.97); }
+  .boton.detener{
+    background: transparent;
+    color: var(--arena);
+    border: 1px solid rgba(232,220,200,0.4);
+  }
+  .boton:focus-visible{
+    outline: 2px solid var(--crema);
+    outline-offset: 3px;
+  }
+
+  .nota{
+    font-size: 0.75rem;
+    color: var(--arena);
+    opacity: 0.5;
+    text-align: center;
+    line-height: 1.4;
+    max-width: 280px;
+  }
+
+  .firma{
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 0.85rem;
+    color: var(--arena);
+    opacity: 0.75;
+    letter-spacing: 0.3px;
+    margin: 4px 0 0;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .sol, .cielo-estrellas{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="estrellas-fondo" id="estrellasFondo"></div>
+
+<header>
+  <h1>Respira y desconecta</h1>
+  <p class="subtitulo">90 segundos. Sin pantalla, sin ruido. Solo tu respiración y un atardecer.</p>
+</header>
+
+<div class="escenario">
+  <div class="marco"></div>
+  <div class="cielo-estrellas" id="cieloEstrellas"></div>
+  <div class="horizonte"></div>
+  <div class="sol" id="sol"></div>
+</div>
+
+<div class="fase" id="fase">Toca «Empezar» cuando estés listo</div>
+<div class="contador-numero" id="numero">&nbsp;</div>
+<div class="ciclos" id="ciclos"></div>
+
+<footer>
+  <button class="boton" id="botonPrincipal">Empezar</button>
+  <p class="nota">Técnica 3·3·6 — inhala 3, retén 3, exhala 6. Ideal antes de dormir, en una cola o al llegar a un sitio nuevo.</p>
+  <p class="firma">Mélodi Villarroya · Psicóloga</p>
+</footer>
+
+<script>
+(function(){
+  const sol = document.getElementById('sol');
+  const cieloEstrellas = document.getElementById('cieloEstrellas');
+  const faseEl = document.getElementById('fase');
+  const numeroEl = document.getElementById('numero');
+  const ciclosEl = document.getElementById('ciclos');
+  const boton = document.getElementById('botonPrincipal');
+  const estrellasFondo = document.getElementById('estrellasFondo');
+
+  // Estrellas de ambiente (fijas, decorativas)
+  function generarEstrellas(contenedor, cantidad){
+    let html = '';
+    for(let i=0;i<cantidad;i++){
+      const x = Math.random()*100;
+      const y = Math.random()*100;
+      const tam = (Math.random()*1.5+1).toFixed(1);
+      const op = (Math.random()*0.6+0.2).toFixed(2);
+      html += `<span style="left:${x}%; top:${y}%; width:${tam}px; height:${tam}px; opacity:${op};"></span>`;
+    }
+    contenedor.innerHTML = html;
+  }
+  generarEstrellas(estrellasFondo, 40);
+  generarEstrellas(cieloEstrellas, 22);
+
+  const FASES = [
+    { nombre: 'Inhala', segundos: 3, solY: '-14%', glow: '0 0 60px 18px rgba(240,135,107,0.55)', color: null, estrellas: false },
+    { nombre: 'Retén',  segundos: 3, solY: '-14%', glow: '0 0 60px 18px rgba(240,135,107,0.55)', color: null, estrellas: true },
+    { nombre: 'Exhala', segundos: 6, solY: '30%',  glow: '0 0 30px 6px rgba(240,135,107,0.25)', color: null, estrellas: false }
+  ];
+
+  let activo = false;
+  let cicloActual = 0;
+  let faseIndex = 0;
+  let intervalo = null;
+  let segundoRestante = 0;
+
+  function aplicarFase(fase){
+    sol.style.transitionDuration = `${fase.segundos}s`;
+    sol.style.transform = `translateY(${fase.solY})`;
+    sol.style.boxShadow = fase.glow;
+    faseEl.textContent = fase.nombre;
+    if(fase.estrellas){
+      cieloEstrellas.classList.add('visible');
+    } else {
+      cieloEstrellas.classList.remove('visible');
+    }
+  }
+
+  function paraCicloSiguiente(){
+    faseIndex++;
+    if(faseIndex >= FASES.length){
+      faseIndex = 0;
+      cicloActual++;
+      ciclosEl.textContent = `Ciclo ${cicloActual}`;
+    }
+    iniciarFase();
+  }
+
+  function iniciarFase(){
+    const fase = FASES[faseIndex];
+    segundoRestante = fase.segundos;
+    aplicarFase(fase);
+    numeroEl.textContent = segundoRestante;
+
+    clearInterval(intervalo);
+    intervalo = setInterval(() => {
+      segundoRestante--;
+      if(segundoRestante > 0){
+        numeroEl.textContent = segundoRestante;
+      } else {
+        paraCicloSiguiente();
+      }
+    }, 1000);
+  }
+
+  function empezar(){
+    activo = true;
+    cicloActual = 0;
+    faseIndex = -1;
+    ciclosEl.textContent = 'Ciclo 1';
+    boton.textContent = 'Terminar';
+    boton.classList.add('detener');
+    paraCicloSiguiente();
+  }
+
+  function terminar(){
+    activo = false;
+    clearInterval(intervalo);
+    sol.style.transform = 'translateY(30%)';
+    sol.style.boxShadow = '0 0 30px 6px rgba(240,135,107,0.25)';
+    cieloEstrellas.classList.remove('visible');
+    faseEl.textContent = 'Buen trabajo. Puedes repetirlo cuando quieras.';
+    numeroEl.textContent = '\u00a0';
+    ciclosEl.textContent = cicloActual > 0 ? `${cicloActual} ${cicloActual === 1 ? 'ciclo completado' : 'ciclos completados'}` : '';
+    boton.textContent = 'Empezar de nuevo';
+    boton.classList.remove('detener');
+  }
+
+  boton.addEventListener('click', () => {
+    if(!activo){ empezar(); } else { terminar(); }
+  });
+})();
+</script>
+
+</body>
+</html>
